@@ -19,6 +19,8 @@ a patch, a minor and a major release.
   fields, and an unreadable `composer.lock` reports a null
   `composer_lock_hash`.
 
+## [0.4.0] - 2026-11-13
+
 ### Added
 
 - `runtimes` reports `mysql` or `mariadb` when the default database connection
