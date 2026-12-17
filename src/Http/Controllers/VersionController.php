@@ -8,6 +8,7 @@ use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\JsonResponse;
 use Woweb\VersionEndpoint\Support\DeployFacts;
+use Woweb\VersionEndpoint\Support\LocalFile;
 use Woweb\VersionEndpoint\Support\RuntimeCollector;
 use Woweb\VersionEndpoint\Support\VersionFilePath;
 
@@ -61,8 +62,8 @@ class VersionController
      */
     private function composerLockHash(): ?string
     {
-        $path = $this->app->basePath('composer.lock');
+        $hash = LocalFile::sha256($this->app->basePath('composer.lock'));
 
-        return is_file($path) ? 'sha256:'.hash_file('sha256', $path) : null;
+        return $hash === null ? null : 'sha256:'.$hash;
     }
 }
