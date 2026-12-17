@@ -7,8 +7,8 @@ namespace Woweb\VersionEndpoint\Support;
 /**
  * The deploy-time facts, read from the file the build command writes.
  *
- * A missing or unreadable file is not an error: the endpoint then reports null
- * for every git field, which is exactly what a checkout that never ran a deploy
+ * A missing or unreadable file, or one outside the paths open_basedir allows, is
+ * not an error: the endpoint then reports null for every git field, which is exactly what a checkout that never ran a deploy
  * should say.
  */
 final class DeployFacts
@@ -18,13 +18,9 @@ final class DeployFacts
 
     public static function fromFile(string $path): self
     {
-        if (! is_file($path) || ! is_readable($path)) {
-            return new self([]);
-        }
+        $contents = LocalFile::contents($path);
 
-        $contents = @file_get_contents($path);
-
-        if ($contents === false) {
+        if ($contents === null) {
             return new self([]);
         }
 

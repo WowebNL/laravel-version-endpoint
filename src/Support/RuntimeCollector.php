@@ -69,11 +69,8 @@ final class RuntimeCollector
     /** @return array<string, string> */
     private function operatingSystem(): array
     {
-        if ($this->osReleasePath === '' || ! is_readable($this->osReleasePath)) {
-            return [];
-        }
-
-        $osRelease = @parse_ini_file($this->osReleasePath) ?: [];
+        // A missing, unreadable or open_basedir-restricted file reads as empty.
+        $osRelease = LocalFile::iniValues($this->osReleasePath);
 
         $id = $osRelease['ID'] ?? null;
         $version = $osRelease['VERSION_ID'] ?? null;

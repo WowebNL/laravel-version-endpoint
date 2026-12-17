@@ -8,6 +8,19 @@ a patch, a minor and a major release.
 
 ## [Unreleased]
 
+### Fixed
+
+- A validly signed request no longer fails with a 500 on a host with
+  `open_basedir` set when the os-release file lies outside the allowed paths.
+  PHP raised a warning while checking the file, and Laravel turned it into an
+  exception. The `os` runtime now drops out of the payload instead, as the
+  configuration promises. The version file and `composer.lock` are read the same
+  way, so a version file outside the allowed paths reports null for the git
+  fields, and an unreadable `composer.lock` reports a null
+  `composer_lock_hash`.
+
+## [0.4.0] - 2026-11-13
+
 ### Added
 
 - `runtimes` reports `mysql` or `mariadb` when the default database connection
