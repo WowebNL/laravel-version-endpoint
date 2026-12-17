@@ -51,6 +51,37 @@ class OpenBasedirTest extends TestCase
 
     #[Test]
     #[RunInSeparateProcess]
+    public function it_still_reports_an_os_release_link_whose_target_is_allowed(): void
+    {
+        // open_basedir checks the resolved target, so a link from /etc into an
+        // allowed directory stays readable even though /etc itself is not.
+        $target = is_link('/etc/os-release') ? realpath('/etc/os-release') : false;
+
+        if ($target === false) {
+            $this->markTestSkipped('/etc/os-release is not a link on this system.');
+        }
+
+        $osRelease = parse_ini_file($target) ?: [];
+        $id = $osRelease['ID'] ?? null;
+        $version = $osRelease['VERSION_ID'] ?? null;
+
+        if (! is_string($id) || $id === '' || ! is_string($version) || $version === '') {
+            $this->markTestSkipped('/etc/os-release carries no ID and VERSION_ID on this system.');
+        }
+
+        $this->signingKeypair();
+        $this->withoutEngines();
+        config(['version-endpoint.os_release_path' => '/etc/os-release']);
+
+        $this->restrictToPackageAndTemp(dirname($target));
+
+        $this->getJson('/__version', $this->signedHeaders())
+            ->assertOk()
+            ->assertJsonPath('runtimes', [$id => $version]);
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
     public function it_reports_null_git_fields_for_a_version_file_outside_open_basedir(): void
     {
         $this->signingKeypair();
@@ -102,12 +133,12 @@ class OpenBasedirTest extends TestCase
     }
 
     /**
-     * Restrict file access to the package and the temp directory for the rest
-     * of this process.
+     * Restrict file access to the package, the temp directory and any extra
+     * directories for the rest of this process.
      */
-    private function restrictToPackageAndTemp(): void
+    private function restrictToPackageAndTemp(string ...$extra): void
     {
-        $allowed = implode(PATH_SEPARATOR, [dirname(__DIR__), sys_get_temp_dir()]);
+        $allowed = implode(PATH_SEPARATOR, [dirname(__DIR__), sys_get_temp_dir(), ...$extra]);
 
         $this->assertNotFalse(ini_set('open_basedir', $allowed));
         $this->assertSame($allowed, ini_get('open_basedir'));

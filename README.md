@@ -129,7 +129,7 @@ The path in the signed message is the path the application sees. A proxy that re
 | `framework` | The Laravel version the application booted. |
 | `git_tag` | The release tag recorded at deploy time, or `null`. |
 | `git_sha` | The commit recorded at deploy time, or `null`. |
-| `composer_lock_hash` | `sha256:` plus the hash of the deployed `composer.lock`, so a caller can compare it with the one committed in the repository. |
+| `composer_lock_hash` | `sha256:` plus the hash of the deployed `composer.lock`, so a caller can compare it with the one committed in the repository, or `null` when the file cannot be read. |
 | `app_env` | The application environment. |
 | `branch` | The branch recorded at deploy time. A deploy pinned to a tag is detached and reports `null`. |
 | `runtimes` | A map of runtime versions, keyed by their [endoflife.date](https://endoflife.date) slug. Anything not detected is left out. |
@@ -148,7 +148,7 @@ Valkey reports a `redis_version` as well, but that is a protocol compatibility n
 
 MySQL and MariaDB are asked with `SELECT VERSION()`. A `mysql` connection can just as well point at a MariaDB server, so the driver name does not decide the slug: a version string that names MariaDB is reported as `mariadb`, anything else as `mysql`. The `5.5.5-` compatibility prefix that MariaDB can put in front of its version is dropped, and only the bare version number is kept, so `5.5.5-10.11.14-MariaDB-ubu2404` becomes `"mariadb": "10.11.14"`.
 
-Every runtime lookup runs only after the signature has been verified, reads no application data, and is wrapped on its own. An engine that is down, absent or not configured drops out of the payload rather than failing the response: a 500 would hide the whole version picture behind a single outage. Switch individual lookups off in the config if you would rather not have them at all.
+Every runtime lookup runs only after the signature has been verified, reads no application data, and is wrapped on its own. An engine that is down, absent or not configured drops out of the payload rather than failing the response: a 500 would hide the whole version picture behind a single outage. The same goes for an os-release file that PHP may not read, for example because it lies outside the paths `open_basedir` allows. Switch individual lookups off in the config if you would rather not have them at all.
 
 ## The contract
 
